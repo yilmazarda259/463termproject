@@ -1,0 +1,377 @@
+From b51b989c34ec43f54151f393078e23249dcffcdf Mon Sep 17 00:00:00 2001
+From: p29 <p29@local>
+Date: Sat, 5 Dec 2026 16:58:03 +0300
+Subject: [PATCH 5/6] patch#4: --valid_type {all,cold,warm} selects validation
+ set for early stopping (default all = upstream)
+
+---
+ main.py                | 3 +++
+ model/AGNN.py          | 2 +-
+ model/ALDI.py          | 2 +-
+ model/AMR.py           | 2 +-
+ model/CCFCRec.py       | 2 +-
+ model/CGRC.py          | 2 +-
+ model/CLCRec.py        | 2 +-
+ model/DUIF.py          | 2 +-
+ model/DeepMusic.py     | 2 +-
+ model/FSGNN.py         | 2 +-
+ model/GAR.py           | 2 +-
+ model/GoRec.py         | 2 +-
+ model/Heater.py        | 2 +-
+ model/KNN.py           | 2 +-
+ model/LARA.py          | 2 +-
+ model/LightCSR.py      | 2 +-
+ model/LightGCN.py      | 2 +-
+ model/M2VAE.py         | 2 +-
+ model/MTPR.py          | 2 +-
+ model/MetaEmbedding.py | 2 +-
+ model/NCL.py           | 2 +-
+ model/NGCF.py          | 2 +-
+ model/SimGCL.py        | 2 +-
+ model/USIM.py          | 2 +-
+ model/VBPR.py          | 2 +-
+ model/XSimGCL.py       | 2 +-
+ 26 files changed, 28 insertions(+), 25 deletions(-)
+
+diff --git a/main.py b/main.py
+index 7f2dd5a..aa194a6 100644
+--- a/main.py
++++ b/main.py
+@@ -123,6 +123,9 @@ def parse_args() -> argparse.Namespace:
+         help='Name tag for ./emb/..._{backbone}_*.pt (pretrain / KNN). Train that checkpoint with the same --emb_size (default 64).',
+     )
+     parser.add_argument('--early_stop', type=int, default=10, help='Early stopping patience. If set to 0, early stopping is disabled.')
++    parser.add_argument('--valid_type', default='all', choices=['all', 'cold', 'warm'],
++                        help='P29 patch: validation set used for early stopping / best checkpoint '
++                             "(upstream always used 'all'). Use 'warm' for backbones, 'cold' for cold-start models.")
+     parser.add_argument(
+         '--eval_every',
+         type=int,
+diff --git a/model/AGNN.py b/model/AGNN.py
+index 6fb47ea..035bfe4 100644
+--- a/model/AGNN.py
++++ b/model/AGNN.py
+@@ -377,7 +377,7 @@ class AGNN(BaseColdStartTrainer):
+                         sl = cold_user_idx[s:e]
+                         self.user_emb[sl] = model.generate_user_emb(sl, training=False)
+                 if epoch % self.eval_every == 0:
+-                    self.fast_evaluation(epoch, valid_type='all')
++                    self.fast_evaluation(epoch, valid_type=self.args.valid_type)
+                     if self.early_stop_flag and self.early_stop_patience <= 0:
+                         break
+ 
+diff --git a/model/ALDI.py b/model/ALDI.py
+index 31b5dfa..4cba42e 100644
+--- a/model/ALDI.py
++++ b/model/ALDI.py
+@@ -96,7 +96,7 @@ class ALDI(BaseColdStartTrainer):
+                 self.item_emb = now_item_emb.clone()
+                 self.item_emb.data[self.data.mapped_cold_item_idx] = cold_item_gen_emb
+                 if epoch % self.eval_every == 0:
+-                    self.fast_evaluation(epoch, valid_type='all')
++                    self.fast_evaluation(epoch, valid_type=self.args.valid_type)
+                     if self.early_stop_flag:
+                         if self.early_stop_patience <= 0:
+                             break
+diff --git a/model/AMR.py b/model/AMR.py
+index cec476b..24ed42a 100644
+--- a/model/AMR.py
++++ b/model/AMR.py
+@@ -37,7 +37,7 @@ class AMR(BaseColdStartTrainer):
+                 model.eval()
+                 self.user_emb_main, self.item_emb_main, self.user_emb_aux, self.item_emb_aux, self.w_value = self.model()
+                 if epoch % self.eval_every == 0:
+-                    self.fast_evaluation(epoch, valid_type='all')
++                    self.fast_evaluation(epoch, valid_type=self.args.valid_type)
+                     if self.early_stop_flag:
+                         if self.early_stop_patience <= 0:
+                             break
+diff --git a/model/CCFCRec.py b/model/CCFCRec.py
+index 7152bd0..1a29538 100644
+--- a/model/CCFCRec.py
++++ b/model/CCFCRec.py
+@@ -97,7 +97,7 @@ class CCFCRec(BaseColdStartTrainer):
+                 self.user_emb = self.model.user_embedding.detach().clone()
+                 self.item_emb = self._item_embeddings_for_eval()
+                 if epoch % self.eval_every == 0:
+-                    self.fast_evaluation(epoch, valid_type='all')
++                    self.fast_evaluation(epoch, valid_type=self.args.valid_type)
+                     if self.early_stop_flag:
+                         if self.early_stop_patience <= 0:
+                             break
+diff --git a/model/CGRC.py b/model/CGRC.py
+index 7af968f..264af82 100644
+--- a/model/CGRC.py
++++ b/model/CGRC.py
+@@ -346,7 +346,7 @@ class CGRC(BaseColdStartTrainer):
+             with torch.no_grad():
+                 model.eval()
+                 if epoch % self.eval_every == 0:
+-                    self.fast_evaluation(epoch, valid_type='all')
++                    self.fast_evaluation(epoch, valid_type=self.args.valid_type)
+                     if self.early_stop_flag and self.early_stop_patience <= 0:
+                         break
+ 
+diff --git a/model/CLCRec.py b/model/CLCRec.py
+index 6ac4a54..07cb5f7 100644
+--- a/model/CLCRec.py
++++ b/model/CLCRec.py
+@@ -39,7 +39,7 @@ class CLCRec(BaseColdStartTrainer):
+                 self.item_emb = now_item_emb.clone()
+                 self.item_emb.data[self.data.mapped_cold_item_idx] = now_cold_item_emb
+                 if epoch % self.eval_every == 0:
+-                    self.fast_evaluation(epoch, valid_type='all')
++                    self.fast_evaluation(epoch, valid_type=self.args.valid_type)
+                     if self.early_stop_flag:
+                         if self.early_stop_patience <= 0:
+                             break
+diff --git a/model/DUIF.py b/model/DUIF.py
+index 364a259..a1e2ab5 100644
+--- a/model/DUIF.py
++++ b/model/DUIF.py
+@@ -31,7 +31,7 @@ class DUIF(BaseColdStartTrainer):
+                 model.eval()
+                 self.user_emb, self.item_emb = self.model()
+                 if epoch % self.eval_every == 0:
+-                    self.fast_evaluation(epoch, valid_type='all')
++                    self.fast_evaluation(epoch, valid_type=self.args.valid_type)
+                     if self.early_stop_flag:
+                         if self.early_stop_patience <= 0:
+                             break
+diff --git a/model/DeepMusic.py b/model/DeepMusic.py
+index 4b6a148..e983560 100644
+--- a/model/DeepMusic.py
++++ b/model/DeepMusic.py
+@@ -46,7 +46,7 @@ class DeepMusic(BaseColdStartTrainer):
+                     cold_user_gen_emb = model.generate_user_emb(self.data.mapped_cold_user_idx)
+                     self.user_emb.data[self.data.mapped_cold_user_idx] = cold_user_gen_emb
+                 if epoch % self.eval_every == 0:
+-                    self.fast_evaluation(epoch, valid_type='all')
++                    self.fast_evaluation(epoch, valid_type=self.args.valid_type)
+                     if self.early_stop_flag:
+                         if self.early_stop_patience <= 0:
+                             break
+diff --git a/model/FSGNN.py b/model/FSGNN.py
+index db086ca..15b87fb 100644
+--- a/model/FSGNN.py
++++ b/model/FSGNN.py
+@@ -511,7 +511,7 @@ class FSGNN(BaseColdStartTrainer):
+                 model.eval()
+                 self.user_emb, self.item_emb = model()
+                 if epoch % self.eval_every == 0:
+-                    self.fast_evaluation(epoch, valid_type="all")
++                    self.fast_evaluation(epoch, valid_type=self.args.valid_type)
+                     if self.early_stop_flag:
+                         if self.early_stop_patience <= 0:
+                             break
+diff --git a/model/GAR.py b/model/GAR.py
+index 0b97f93..7a2fcfb 100644
+--- a/model/GAR.py
++++ b/model/GAR.py
+@@ -48,7 +48,7 @@ class GAR(BaseColdStartTrainer):
+                     cold_user_gen_emb = model.generate_user_emb(self.data.mapped_cold_user_idx)
+                     self.user_emb.data[self.data.mapped_cold_user_idx] = cold_user_gen_emb
+                 if epoch % self.eval_every == 0:
+-                    self.fast_evaluation(epoch, valid_type='all')
++                    self.fast_evaluation(epoch, valid_type=self.args.valid_type)
+                     if self.early_stop_flag:
+                         if self.early_stop_patience <= 0:
+                             break
+diff --git a/model/GoRec.py b/model/GoRec.py
+index 50661b4..c83af64 100644
+--- a/model/GoRec.py
++++ b/model/GoRec.py
+@@ -63,7 +63,7 @@ class GoRec(BaseColdStartTrainer):
+                 self.item_emb = now_item_emb.clone()
+                 if epoch % self.eval_every == 0:
+                     model.eval()
+-                    self.fast_evaluation(epoch, valid_type='all')
++                    self.fast_evaluation(epoch, valid_type=self.args.valid_type)
+                     if self.early_stop_flag:
+                         if self.early_stop_patience <= 0:
+                             break
+diff --git a/model/Heater.py b/model/Heater.py
+index faa67bc..9e6023e 100644
+--- a/model/Heater.py
++++ b/model/Heater.py
+@@ -38,7 +38,7 @@ class Heater(BaseColdStartTrainer):
+                 self.user_emb = now_user_emb.clone()
+                 self.item_emb = now_item_emb.clone()
+                 if epoch % self.eval_every == 0:
+-                    self.fast_evaluation(epoch, valid_type='all')
++                    self.fast_evaluation(epoch, valid_type=self.args.valid_type)
+                     if self.early_stop_flag:
+                         if self.early_stop_patience <= 0:
+                             break
+diff --git a/model/KNN.py b/model/KNN.py
+index 6174d88..5d46441 100644
+--- a/model/KNN.py
++++ b/model/KNN.py
+@@ -58,7 +58,7 @@ class KNN(BaseColdStartTrainer):
+                     cold_generated_emb = self.knn_search(now_user_emb)
+                     self.user_emb.data[self.data.mapped_cold_user_idx] = cold_generated_emb
+                 if epoch % self.eval_every == 0:
+-                    self.fast_evaluation(epoch, valid_type='all')
++                    self.fast_evaluation(epoch, valid_type=self.args.valid_type)
+                     if self.early_stop_flag:
+                         if self.early_stop_patience <= 0:
+                             break
+diff --git a/model/LARA.py b/model/LARA.py
+index cceda39..86b1723 100644
+--- a/model/LARA.py
++++ b/model/LARA.py
+@@ -53,7 +53,7 @@ class LARA(BaseColdStartTrainer):
+                 self.user_emb = now_user_emb.clone()
+                 self.item_emb = now_item_emb.clone()
+                 if epoch % self.eval_every == 0:
+-                    self.fast_evaluation(epoch, valid_type='all')
++                    self.fast_evaluation(epoch, valid_type=self.args.valid_type)
+                     if self.early_stop_flag:
+                         if self.early_stop_patience <= 0:
+                             break
+diff --git a/model/LightCSR.py b/model/LightCSR.py
+index 5966cc1..2709481 100644
+--- a/model/LightCSR.py
++++ b/model/LightCSR.py
+@@ -115,7 +115,7 @@ class LightCSR(BaseColdStartTrainer):
+                 model.eval()
+                 self.user_emb, self.item_emb = self._materialize_embeddings()
+                 if epoch % self.eval_every == 0:
+-                    self.fast_evaluation(epoch, valid_type='all')
++                    self.fast_evaluation(epoch, valid_type=self.args.valid_type)
+                     if self.early_stop_flag and self.early_stop_patience <= 0:
+                         break
+ 
+diff --git a/model/LightGCN.py b/model/LightGCN.py
+index e568a61..96d356e 100644
+--- a/model/LightGCN.py
++++ b/model/LightGCN.py
+@@ -33,7 +33,7 @@ class LightGCN(BaseColdStartTrainer):
+                 model.eval()
+                 self.user_emb, self.item_emb = model()
+                 if epoch % self.eval_every == 0:
+-                    self.fast_evaluation(epoch, valid_type='all')
++                    self.fast_evaluation(epoch, valid_type=self.args.valid_type)
+                     if self.early_stop_flag:
+                         if self.early_stop_patience <= 0:
+                             break
+diff --git a/model/M2VAE.py b/model/M2VAE.py
+index 960d346..4c70131 100644
+--- a/model/M2VAE.py
++++ b/model/M2VAE.py
+@@ -100,7 +100,7 @@ class M2VAE(BaseColdStartTrainer):
+                 cold_item_gen = model.generate_item_emb(self.data.mapped_cold_item_idx)
+                 self.item_emb.data[self.data.mapped_cold_item_idx] = cold_item_gen
+                 if epoch % self.eval_every == 0:
+-                    self.fast_evaluation(epoch, valid_type='all')
++                    self.fast_evaluation(epoch, valid_type=self.args.valid_type)
+                     if self.early_stop_flag and self.early_stop_patience <= 0:
+                         break
+ 
+diff --git a/model/MTPR.py b/model/MTPR.py
+index cfd8ac7..9b80cb7 100644
+--- a/model/MTPR.py
++++ b/model/MTPR.py
+@@ -40,7 +40,7 @@ class MTPR(BaseColdStartTrainer):
+                 model.eval()
+                 self.user_emb, self.item_emb = self.model()
+                 if epoch % self.eval_every == 0:
+-                    self.fast_evaluation(epoch, valid_type='all')
++                    self.fast_evaluation(epoch, valid_type=self.args.valid_type)
+                     if self.early_stop_flag:
+                         if self.early_stop_patience <= 0:
+                             break
+diff --git a/model/MetaEmbedding.py b/model/MetaEmbedding.py
+index 84a84ed..f2f7e7c 100644
+--- a/model/MetaEmbedding.py
++++ b/model/MetaEmbedding.py
+@@ -60,7 +60,7 @@ class MetaEmbedding(BaseColdStartTrainer):
+                     now_cold_user_gen_emb = self.model.get_cold_embs(self.data.mapped_cold_user_idx)
+                     self.user_emb.data[self.data.mapped_cold_user_idx] = now_cold_user_gen_emb
+                 if epoch % self.eval_every == 0:
+-                    self.fast_evaluation(epoch, valid_type='all')
++                    self.fast_evaluation(epoch, valid_type=self.args.valid_type)
+                     if self.early_stop_flag:
+                         if self.early_stop_patience <= 0:
+                             break
+diff --git a/model/NCL.py b/model/NCL.py
+index ca20152..cb4cc10 100644
+--- a/model/NCL.py
++++ b/model/NCL.py
+@@ -133,7 +133,7 @@ class NCL(BaseColdStartTrainer):
+                 model.eval()
+                 self.user_emb, self.item_emb, _ = model()
+                 if epoch % self.eval_every == 0:
+-                    self.fast_evaluation(epoch, valid_type='all')
++                    self.fast_evaluation(epoch, valid_type=self.args.valid_type)
+                     if self.early_stop_flag:
+                         if self.early_stop_patience <= 0:
+                             break
+diff --git a/model/NGCF.py b/model/NGCF.py
+index dc51e57..7888866 100644
+--- a/model/NGCF.py
++++ b/model/NGCF.py
+@@ -34,7 +34,7 @@ class NGCF(BaseColdStartTrainer):
+                 model.eval()
+                 self.user_emb, self.item_emb = model()
+                 if epoch % self.eval_every == 0:
+-                    self.fast_evaluation(epoch, valid_type='all')
++                    self.fast_evaluation(epoch, valid_type=self.args.valid_type)
+                     if self.early_stop_flag:
+                         if self.early_stop_patience <= 0:
+                             break
+diff --git a/model/SimGCL.py b/model/SimGCL.py
+index d503381..5fc4404 100644
+--- a/model/SimGCL.py
++++ b/model/SimGCL.py
+@@ -37,7 +37,7 @@ class SimGCL(BaseColdStartTrainer):
+                 model.eval()
+                 self.user_emb, self.item_emb = self.model()
+                 if epoch % self.eval_every == 0:
+-                    self.fast_evaluation(epoch, valid_type='all')
++                    self.fast_evaluation(epoch, valid_type=self.args.valid_type)
+                     if self.early_stop_flag:
+                         if self.early_stop_patience <= 0:
+                             break
+diff --git a/model/USIM.py b/model/USIM.py
+index e6a799f..3bb9264 100644
+--- a/model/USIM.py
++++ b/model/USIM.py
+@@ -867,7 +867,7 @@ class USIM(BaseColdStartTrainer):
+                     ic, self._warm_item_idx_t, self._cold_item_idx_t
+                 ).detach().clone()
+                 if epoch % self.eval_every == 0:
+-                    self.fast_evaluation(epoch, valid_type='all')
++                    self.fast_evaluation(epoch, valid_type=self.args.valid_type)
+                     if self.early_stop_flag and self.early_stop_patience <= 0:
+                         break
+ 
+diff --git a/model/VBPR.py b/model/VBPR.py
+index dd710c1..4288972 100644
+--- a/model/VBPR.py
++++ b/model/VBPR.py
+@@ -37,7 +37,7 @@ class VBPR(BaseColdStartTrainer):
+                 model.eval()
+                 self.user_emb_main, self.item_emb_main, self.user_emb_aux, self.item_emb_aux, self.w_value = self.model()
+                 if epoch % self.eval_every == 0:
+-                    self.fast_evaluation(epoch, valid_type='all')
++                    self.fast_evaluation(epoch, valid_type=self.args.valid_type)
+                     if self.early_stop_flag:
+                         if self.early_stop_patience <= 0:
+                             break
+diff --git a/model/XSimGCL.py b/model/XSimGCL.py
+index bb5045d..0b943b9 100644
+--- a/model/XSimGCL.py
++++ b/model/XSimGCL.py
+@@ -42,7 +42,7 @@ class XSimGCL(BaseColdStartTrainer):
+                 model.eval()
+                 self.user_emb, self.item_emb = self.model()
+                 if epoch % self.eval_every == 0:
+-                    self.fast_evaluation(epoch, valid_type='all')
++                    self.fast_evaluation(epoch, valid_type=self.args.valid_type)
+                     if self.early_stop_flag:
+                         if self.early_stop_patience <= 0:
+                             break
+-- 
+2.39.3 (Apple Git-146)
+

@@ -1,0 +1,44 @@
+From acf128d33a98974e449e10615f6aece45ba63371 Mon Sep 17 00:00:00 2001
+From: p29 <p29@local>
+Date: Sat, 5 Dec 2026 19:11:32 +0300
+Subject: [PATCH 6/6] patch#5: --dump_recs writes per-user cold-test top-N
+ lists (raw ids) for per-user metrics
+
+---
+ main.py                  | 3 +++
+ model/BaseRecommender.py | 6 ++++++
+ 2 files changed, 9 insertions(+)
+
+diff --git a/main.py b/main.py
+index aa194a6..d3a1dd3 100644
+--- a/main.py
++++ b/main.py
+@@ -126,6 +126,9 @@ def parse_args() -> argparse.Namespace:
+     parser.add_argument('--valid_type', default='all', choices=['all', 'cold', 'warm'],
+                         help='P29 patch: validation set used for early stopping / best checkpoint '
+                              "(upstream always used 'all'). Use 'warm' for backbones, 'cold' for cold-start models.")
++    parser.add_argument('--dump_recs', type=str, default='',
++                        help='P29 patch: if set, write the cold-test top-N list of every test user to this JSON '
++                             '({raw_user: [raw_item, ...]}), for per-user metrics / significance tests.')
+     parser.add_argument(
+         '--eval_every',
+         type=int,
+diff --git a/model/BaseRecommender.py b/model/BaseRecommender.py
+index 157a96a..d94c508 100644
+--- a/model/BaseRecommender.py
++++ b/model/BaseRecommender.py
+@@ -366,5 +366,11 @@ class BaseColdStartTrainer(ABC):
+             print('*' * 80)
+             print(f'Testing under [{test_type}] setting...')
+             rec_list = self.test(test_type=test_type)
++            dump = getattr(self.args, 'dump_recs', '')
++            if dump and test_type == 'cold':   # P29 patch#5: per-user top-N for significance tests
++                import json, os
++                os.makedirs(os.path.dirname(os.path.abspath(dump)), exist_ok=True)
++                with open(dump, 'w') as f:
++                    json.dump({str(u): [str(i) for i, _ in recs] for u, recs in rec_list.items()}, f)
+             print(f'Evaluating under [{test_type}] setting...')
+             self.full_evaluation(rec_list, test_type=test_type)
+-- 
+2.39.3 (Apple Git-146)
+

@@ -1,0 +1,38 @@
+From cd74cbc81620f9b2c5d822dcbe0f6761117acabb Mon Sep 17 00:00:00 2001
+From: p29 <p29@local>
+Date: Sat, 5 Dec 2026 16:58:03 +0300
+Subject: [PATCH 3/6] patch#1: MF.save() snapshots embeddings (clone) so best
+ checkpoint != last epoch
+
+---
+ model/MF.py | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/model/MF.py b/model/MF.py
+index ac1720b..2a35b66 100644
+--- a/model/MF.py
++++ b/model/MF.py
+@@ -32,7 +32,7 @@ class MF(BaseColdStartTrainer):
+                 model.eval()
+                 self.user_emb, self.item_emb = self.model()
+                 if epoch % self.eval_every == 0:
+-                    self.fast_evaluation(epoch, valid_type='all')
++                    self.fast_evaluation(epoch, valid_type=self.args.valid_type)
+                     if self.early_stop_flag:
+                         if self.early_stop_patience <= 0:
+                             break
+@@ -47,7 +47,10 @@ class MF(BaseColdStartTrainer):
+ 
+     def save(self):
+         with torch.no_grad():
+-            self.best_user_emb, self.best_item_emb = self.model.forward()
++            # P29 patch: forward() returns the live nn.Parameters, which the optimizer keeps
++            # updating; without clone() the "best" checkpoint silently becomes the last epoch.
++            user_emb, item_emb = self.model.forward()
++            self.best_user_emb, self.best_item_emb = user_emb.detach().clone(), item_emb.detach().clone()
+ 
+     def predict(self, u):
+         with torch.no_grad():
+-- 
+2.39.3 (Apple Git-146)
+

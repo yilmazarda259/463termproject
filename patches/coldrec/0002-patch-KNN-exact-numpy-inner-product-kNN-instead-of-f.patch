@@ -1,0 +1,62 @@
+From 9df7578f4b6825e1b3eeb64cfa015950a92ef8b9 Mon Sep 17 00:00:00 2001
+From: p29 <p29@local>
+Date: Sat, 5 Dec 2026 16:56:41 +0300
+Subject: [PATCH 2/6] patch#KNN: exact numpy inner-product kNN instead of faiss
+ (macOS libomp clash); equal to IndexFlatIP up to ties
+
+---
+ model/KNN.py | 21 ++++++++++++++++-----
+ 1 file changed, 16 insertions(+), 5 deletions(-)
+
+diff --git a/model/KNN.py b/model/KNN.py
+index 8a2bcfd..6174d88 100644
+--- a/model/KNN.py
++++ b/model/KNN.py
+@@ -1,11 +1,22 @@
+ import torch
+ from .BaseRecommender import BaseColdStartTrainer
+ from util.utils import next_batch_pairwise, bpr_loss, l2_reg_loss
+-import faiss
++import numpy as np
+ from .MF import Matrix_Factorization
+ from .LightGCN import LGCN_Encoder
+ 
+ 
++def _exact_ip_topk(query, value, k, chunk=1024):
++    """Indices of the k largest inner products of each query row with value rows, sorted descending."""
++    out = np.empty((query.shape[0], k), dtype=np.int64)
++    for s in range(0, query.shape[0], chunk):
++        sims = query[s:s + chunk] @ value.T
++        part = np.argpartition(-sims, kth=k - 1, axis=1)[:, :k]
++        order = np.argsort(-np.take_along_axis(sims, part, axis=1), axis=1, kind='stable')
++        out[s:s + chunk] = np.take_along_axis(part, order, axis=1)
++    return out
++
++
+ class KNN(BaseColdStartTrainer):
+     def __init__(self, config):
+         super(KNN, self).__init__(config)
+@@ -61,16 +72,16 @@ class KNN(BaseColdStartTrainer):
+             torch.save(self.item_emb, f"./emb/{self.args.dataset}_cold_{self.args.cold_object}_{self.args.model}_item_emb.pt")
+ 
+     def _precompute_knn_neighbors(self):
++        # P29 patch: exact inner-product kNN in numpy (same result as faiss.IndexFlatIP).
++        # faiss + torch load two libomp runtimes on macOS and abort the process.
+         if self.args.cold_object == 'item':
+             content_query = self.data.mapped_item_content[self.data.mapped_cold_item_idx]
+             content_value = self.data.mapped_item_content[self.data.mapped_warm_item_idx]
+-            index = faiss.IndexFlatIP(self.data.item_content_dim)
+         else:
+             content_query = self.data.mapped_user_content[self.data.mapped_cold_user_idx]
+             content_value = self.data.mapped_user_content[self.data.mapped_warm_user_idx]
+-            index = faiss.IndexFlatIP(self.data.user_content_dim)
+-        index.add(content_value)
+-        _, I = index.search(content_query, self.knn_num)
++        I = _exact_ip_topk(np.asarray(content_query, dtype=np.float32),
++                           np.asarray(content_value, dtype=np.float32), self.knn_num)
+         if self.args.cold_object == 'item':
+             return self.data.mapped_warm_item_idx[I]
+         else:
+-- 
+2.39.3 (Apple Git-146)
+

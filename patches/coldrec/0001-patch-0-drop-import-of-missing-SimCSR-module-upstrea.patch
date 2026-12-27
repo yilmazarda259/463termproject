@@ -1,0 +1,33 @@
+From 805c966f87ea6205a5fc7e70dbe7cc871d84f207 Mon Sep 17 00:00:00 2001
+From: p29 <p29@local>
+Date: Sat, 5 Dec 2026 16:52:29 +0300
+Subject: [PATCH 1/6] patch#0: drop import of missing SimCSR module (upstream
+ file absent)
+
+---
+ model/__init__.py | 2 --
+ 1 file changed, 2 deletions(-)
+
+diff --git a/model/__init__.py b/model/__init__.py
+index 9a3117f..7e15918 100644
+--- a/model/__init__.py
++++ b/model/__init__.py
+@@ -21,7 +21,6 @@ from .MTPR import MTPR
+ from .NCL import NCL
+ from .NGCF import NGCF
+ from .SimGCL import SimGCL
+-from .SimCSR import SimCSR
+ from .LightCSR import LightCSR
+ from .USIM import USIM
+ from .VBPR import VBPR
+@@ -51,7 +50,6 @@ AVAILABLE_MODELS = {
+     'NCL': NCL,
+     'NGCF': NGCF,
+     'SimGCL': SimGCL,
+-    'SimCSR': SimCSR,
+     'LightCSR': LightCSR,
+     'USIM': USIM,
+     'VBPR': VBPR,
+-- 
+2.39.3 (Apple Git-146)
+

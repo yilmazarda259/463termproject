@@ -1,0 +1,25 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.pytest_cache/
+# local screenshots
+Ekran Resmi*.png
+# MovieLens license: no redistribution of raw or derived data
+/data/
+/third_party/
+*.npy
+*.pt
+/logs/
+# results: only aggregate tables and figures are published (no per-user files, no LLM outputs)
+/results/*
+!/results/tables/
+!/results/figures/
+
+# Colab export (contains MovieLens-derived splits; never commit)
+/*.zip
+
+# editor / notebook clutter
+.ipynb_checkpoints/
+.vscode/
+.idea/
