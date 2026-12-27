@@ -1,4 +1,4 @@
-"""Regression tests for the P29 patches to third_party/ColdRec (branch p29-patches)."""
+"""Regression tests for the P29 patches to third_party/ColdRec."""
 import os
 import sys
 from types import SimpleNamespace

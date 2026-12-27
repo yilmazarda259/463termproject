@@ -10,7 +10,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SRC = os.path.join(ROOT, "src", "llm", "llm_rank.py")
 OUT = os.path.join(ROOT, "notebooks", "colab_llm_rank.ipynb")
 
-INTRO = """# P29 / E5: D1a, LLMRank tarzı sıralama (cold kullanıcılar)
+INTRO = """# P29 / E5: LLMRank tarzı sıralama (cold kullanıcılar)
 
 **Ayrı notebook:** vLLM, Colab'daki paket sürümlerini değiştiriyor. ColdRec notebook'uyla aynı oturumda çalıştırma.
 
@@ -20,7 +20,7 @@ INTRO = """# P29 / E5: D1a, LLMRank tarzı sıralama (cold kullanıcılar)
 - Çıktılar Drive'a yazılır: `results/llm_rank/*.jsonl`. Kesilirse hücreyi tekrar çalıştır, biten kullanıcılar atlanır.
 
 **Önce Drive'a yükle** (`MyDrive/ceng463_p29/` altına):
-- `data/processed/movies.csv` → `processed/movies.csv` (D2 notebook'u için zaten yüklendiyse tekrar gerekmez)
+- `data/processed/movies.csv` → `processed/movies.csv` (LLM profil notebook'u için zaten yüklendiyse tekrar gerekmez)
 - `data/llm_rank/candidates_s0_uniform.jsonl` → `llm_rank/candidates_s0_uniform.jsonl`
 - (isteğe bağlı) `data/llm_rank/candidates_s0_pop.jsonl` → `llm_rank/candidates_s0_pop.jsonl`
 

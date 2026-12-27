@@ -1,4 +1,4 @@
-"""D1a: LLMRank-style zero-shot listwise ranking of 20 candidates for cold users (Hou et al. 2023, arXiv 2305.08845).
+"""LLMRank-style zero-shot listwise ranking of 20 candidates for cold users (Hou et al. 2023, arXiv 2305.08845).
 
 The LLM sees the user's first k watched movies (k=0: demographics only, the strict cold-start / PromptRec
 condition) and 20 candidates (1 held-out positive + 19 negatives, see make_candidates.py) and must rank all 20.

@@ -5,10 +5,10 @@
 Writes to results/tables/:
   coldrec_summary.csv        every run: scenario, model, content, seed, recall/ndcg @10/@20 (ColdRec's own numbers,
                              cross-checked against our per-user recomputation from the recs dump)
-  item_cold_main.md          model x content, cold-test NDCG@20 / Recall@20, mean over seeds (+- spread)
+  coldrec_main.md            item cold: model x content, NDCG@20 / Recall@20, mean over seeds (+- half range);
+                             user cold (k=0): models vs Random / Pop, orig206 vs nozip
   item_cold_wilcoxon.md      per model: every content vs genre_year, paired Wilcoxon per seed (Holm over the table)
   item_cold_llm_vs_plot.md   per model: llm_enriched vs plot_bge, paired Wilcoxon per seed (Holm over the table)
-  user_cold_main.md          k=0 user cold: models vs Random / Pop, orig206 vs nozip
   item_cold_popularity.md    recall@20 of cold test items by popularity quartile (how many test users rated them)
 and results/coldrec_per_user/<scenario>/<stem>.json (per-user metrics; input to stats and figures).
 """

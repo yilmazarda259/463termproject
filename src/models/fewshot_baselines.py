@@ -95,7 +95,7 @@ def run_curve(scorer, fs, seed, ks=KS):
         for u in truth:
             support = hist[u][:k]
             # exclude ALL of the user's first K_MAX items for every k: ranks k..K_MAX-1 are neither positives nor
-            # negatives, so leaving them in would make every curve rise with k mechanically (review finding #3)
+            # negatives, so leaving them in would make every curve rise with k mechanically
             ranked[u] = topn_from_scores(scorer(support, rng), cand, set(hist[u][:K_MAX]), max(TOPN))
         res = {"k": k, "summary": {}, "per_user": {}}
         for n in TOPN:

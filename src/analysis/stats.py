@@ -110,7 +110,7 @@ LLM_PAIRS = [  # (A, B, candidate set): LLM vs baselines, and the LLM controls a
 
 
 def llmrank_table(metric="ndcg@10"):
-    """Paired Wilcoxon on the 300 D1a users (same candidate sets), Holm over the table."""
+    """Paired Wilcoxon on the 300 LLM-ranking users (same candidate sets), Holm over the table."""
     d = os.path.join(ROOT, "results", "llm_rank")
     rows = []
     for a, b, c in LLM_PAIRS:

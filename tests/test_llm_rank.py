@@ -1,4 +1,4 @@
-"""D1a: LLMRank parser, candidate-file invariants, user-id mapping and a mock end-to-end run."""
+"""LLMRank parser, candidate-file invariants, user-id mapping and a mock end-to-end run."""
 import json
 import os
 import sys

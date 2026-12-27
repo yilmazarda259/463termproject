@@ -1,4 +1,4 @@
-"""D2: LLM-written movie profiles (LLMRec-style knowledge enhancement), one generation per movie.
+"""LLM-written movie profiles (LLMRec-style knowledge enhancement), one generation per movie.
 
 The LLM sees ONLY title, year and genres (no plot, no ratings), so `llm_enriched` measures what the
 LLM adds from its own world knowledge. Caveat for the report: ML-1M movies are well known, so this

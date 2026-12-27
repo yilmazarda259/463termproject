@@ -1,4 +1,4 @@
-"""D1a: candidate sets for LLMRank-style listwise ranking (Hou et al. 2023, arXiv 2305.08845).
+"""Candidate sets for LLMRank-style listwise ranking (Hou et al. 2023, arXiv 2305.08845).
 
 For n_users cold users of the few-shot TEST part (seeded sample):
   support : the user's 10 earliest items (few-shot ranks 0..9), in time order

@@ -5,10 +5,9 @@
 fig_kcurve        few-shot user cold: NDCG@20 lift over Pop vs k (results/fewshot, seed 42 [+43])
 fig_plot_coverage Wikipedia plot coverage by item popularity quartile (data/processed/plots.csv, movies.csv)
 fig_item_heatmap  item cold: model x content NDCG@20 (results/tables/coldrec_summary.csv)
-fig_llm_rank      D1a: NDCG@10 on 20 candidates per method and k (results/llm_rank/*.json)
+fig_llm_rank      LLM ranking: NDCG@10 on 20 candidates per method and k (results/llm_rank/*.json)
 
-Palette: validated categorical order (dataviz reference palette, light mode, adjacent CVD dE >= 12.6). Two slots are
-below 3:1 contrast on white, so every series is also direct-labelled (identity is never colour-only).
+The palette is colour-blind friendly; every series is also labelled directly, so no figure relies on colour alone.
 """
 import glob
 import json

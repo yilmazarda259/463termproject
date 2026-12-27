@@ -113,7 +113,7 @@ We use ColdRec at commit 1108192 with the following patches. Patches #1, #2 and 
   - `genre_year`: 18 genres plus a release-year one-hot (d = 99).
   - `plot_bge`: "Title (year). Genres: … Plot: …" embedded with bge-base-en-v1.5 (d = 768). The encoder truncates at 512 tokens.
   - `llm_enriched`: an 80–120-word profile of each film's themes, tone, style and audience. It is written by Qwen2.5-7B-Instruct from the title, year and genres only, then embedded with bge (LLMRec-style [11]).
-- **LLM ranking (D1a), following LLMRank [8]:**
+- **LLM ranking, following LLMRank [8]:**
   - 300 sampled cold users, each with 20 candidates: one held-out positive and 19 films the user never rated.
   - The prompt contains the user's k ∈ {0, 3, 10} earliest films (or, for k = 0, their demographics). Qwen2.5-7B-Instruct, greedy decoding.
   - Controls:
@@ -212,7 +212,7 @@ Test NDCG@20 on 604 cold users. The table shows seed 42; seed 43 is in `results/
   - A likely reason: popularity already explains most of what a cold user picks, and the residual is mainly genre and era, which the one-hot matrix encodes exactly. The text embeddings spread that signal over 768 dimensions, together with themes and tone that matter little to this residual.
   - The LLM profile is generated from the title, year and genres alone, so its advantage over the plot embedding as a pure profile comes from the LLM's prior knowledge of the films, not from extra input data.
 
-### 4.5 LLMs as rankers (D1a)
+### 4.5 LLMs as rankers
 Qwen2.5-7B-Instruct (AWQ, greedy) ranks 20 candidates (one held-out positive, 19 unrated films) for 300 cold users; all methods are scored on the same candidate sets. NDCG@10; paired Wilcoxon, Holm over 14 tests. [`src/eval/eval_candidates.py`, `src/analysis/stats.py llmrank` → `results/tables/llm_rank_wilcoxon.md`]
 
 | Method | random negatives | popularity-sampled negatives |
@@ -239,7 +239,7 @@ Qwen2.5-7B-Instruct (AWQ, greedy) ranks 20 candidates (one held-out positive, 19
 - **Parsing:** the model listed on average 19.2 of the 20 candidates; the missing ones are appended in the given order. The held-out positive is among the missing items no more often than chance (e.g. 16 users at k = 10 against 13 expected), so this does not bias the comparison.
 - **Comparison with LLMRank [8]:** on ML-1M with 20 candidates and uniformly sampled negatives they report Pop NDCG@10 = 0.523 and gpt-3.5-turbo 0.43–0.46 (their Table 2). Our Pop is higher (.675). Both protocols sample negatives uniformly, so the gap most likely comes from the choice of the positive: a random held-out rating of a cold user here, which is often a popular film, versus the user's most recent interaction there. Our 7B open model is clearly weaker than GPT-3.5, in line with their finding that open models of 7–13B parameters reach only about half of GPT-3.5's NDCG@10 (their Table 3).
 
-### 4.6 LLM-written item profiles (D2)
+### 4.6 LLM-written item profiles
 - **Cost:** Qwen2.5-7B-Instruct (AWQ, vLLM) wrote profiles for all 3,706 films in about 18 minutes on one T4 GPU (≈3.7 films/s); embedding them with bge-base took under one minute. Coverage is 100%, against 94.4% for Wikipedia plots, because the LLM needs no external text.
 - **New users (k-curve, §4.4):** best pure content profile; no gain over genre+year once combined with popularity.
 - **New items (§4.2):** better than Wikipedia plots for DeepMusic (.212 vs .165) and slightly for ALDI, at 100% coverage. Only DeepMusic also gains over genre+year on both seeds, and that gain is concentrated on popular films; genre+year remains as good or better for KNN and ALDI, and for the rarest films with every model except DropoutNet.

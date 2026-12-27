@@ -1,4 +1,4 @@
-"""D1a evaluation on the SAME 20-candidate sets as the LLM ranker (1 positive + 19 negatives per user).
+"""LLM-ranking evaluation on the SAME 20-candidate sets as the LLM ranker (1 positive + 19 negatives per user).
 
 Baselines rank the 20 candidates of each user with support = the user's first k items (k in 0, 3, 10):
   Random, Pop (ColdRec warm_train counts, log1p), C0:<content> (cosine to the mean support vector),
